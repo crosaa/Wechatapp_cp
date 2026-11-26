@@ -339,9 +339,10 @@ try {
   assert.equal(douyinStatus.body.data.shopName, '普润户外服饰店')
   assert.equal(douyinStatus.body.data.syncedToday, false)
   assert.equal(douyinStatus.body.data.available, false)
+  // 立即同步 asks the worker; without it the owner gets a plain message, not a socket error.
   const manualSync = await request('/api/admin/douyin/sync', { method: 'POST', body: '{}' }, cookie)
   assert.equal(manualSync.response.status, 409)
-  assert.match(manualSync.body.error, /21:00/)
+  assert.equal(manualSync.body.error, '抖店独立服务暂不可用，请检查同步服务')
   // A separate worker can start and stop without taking down the public API.
   const worker = spawn(process.execPath, ['server/douyin-worker.mjs'], {
     cwd: new URL('..', import.meta.url),

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>普润制衣团购仓 · 商品管理</title>
   <link rel="icon" type="image/png" sizes="64x64" href="/images/purun-favicon.png?v=20260724-logo1" />
-  <link rel="stylesheet" href="/admin/styles.css?v=20261110-douyin-qr" />
+  <link rel="stylesheet" href="/admin/styles.css?v=20261126-douyin-sync-now" />
 </head>
 <body>
   <section class="login-screen" id="loginScreen">
@@ -107,11 +107,11 @@
           <div>
             <p class="eyebrow">DOUYIN STOCK SYNC</p>
             <h2>抖店库存同步</h2>
-            <p>每天北京时间 21:00，将抖店「<span data-douyin-shop>普润户外服饰店</span>」的库存同步成小程序最新库存（每个颜色尺码最多 20 件）。登录有效时无需扫码；登录失效后请重新扫码。扫码和白天导入库存不会立即同步，同步失败后等待下一晚再执行。此页时间均为北京时间。</p>
+            <p>每天北京时间 21:00，自动将抖店「<span data-douyin-shop>普润户外服饰店</span>」的库存同步成小程序最新库存（每个颜色尺码最多 20 件）；需要时也可以点「立即同步」马上同步一次，大约 5 分钟。登录有效时无需扫码；登录失效后请重新扫码。扫码和导入库存不会自动触发同步。此页时间均为北京时间。</p>
           </div>
           <div class="inventory-mapping-head-actions">
             <button type="button" class="secondary-button" id="douyinLoginButton">扫码登录抖店</button>
-            <button type="button" class="primary-button" id="douyinSyncButton">每天21:00自动同步</button>
+            <button type="button" class="primary-button" id="douyinSyncButton">立即同步</button>
           </div>
         </div>
         <div class="douyin-sync-summary">
@@ -588,6 +588,6 @@
     <p id="operationProgressDetail">正在准备文件…</p>
   </section>
   <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="/admin/app.js?v=20261110-douyin-qr"></script>
+  <script type="module" src="/admin/app.js?v=20261126-douyin-sync-now"></script>
 </body>
 </html>

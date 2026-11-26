@@ -40,3 +40,4 @@ export async function douyinSyncStatus() {
 }
 export const startDouyinLogin = () => callDouyinWorker('/login', {})
 export const douyinLoginAction = body => callDouyinWorker('/login/action', body)
+export const startDouyinSync = () => callDouyinWorker('/sync', {})

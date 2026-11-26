@@ -48,7 +48,7 @@ import {
   updateStoreSettings
 } from './db.mjs'
 import { createUnmatchedInventoryReport } from './unmatched-inventory-report.mjs'
-import { douyinLoginAction, douyinSyncStatus, startDouyinLogin } from './douyin-worker-client.mjs'
+import { douyinLoginAction, douyinSyncStatus, startDouyinLogin, startDouyinSync } from './douyin-worker-client.mjs'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 const publicDir = join(rootDir, 'public')
@@ -1536,8 +1536,14 @@ async function handleApi(req, res, url) {
     return true
   }
 
+  // 立即同步: one sync now, besides the daily one at 21:00.
   if (url.pathname === '/api/admin/douyin/sync' && req.method === 'POST') {
-    json(res, 409, { error: '库存仅在每天北京时间 21:00 同步一次' })
+    try {
+      json(res, 200, { data: await startDouyinSync() })
+    } catch (error) {
+      const unreachable = ['ENOENT', 'ECONNREFUSED', 'ECONNRESET', 'EPIPE'].includes(error.code)
+      json(res, 409, { error: unreachable ? '抖店独立服务暂不可用，请检查同步服务' : error.message.split('\n')[0] })
+    }
     return true
   }
 
@@ -1923,7 +1929,7 @@ server.listen(port, '127.0.0.1', () => {
   const cases = recognitionCasesStatus()
   console.log(cases.enabled ? `拍图识别案例：已保存 ${cases.count} 条，最多 ${cases.maxCases} 条、保留 ${cases.maxDays} 天，有把握的按 ${Math.round(cases.sureShare * 100)}% 抽样` : '拍图识别案例：不保存')
   if (!process.env.ADMIN_PASSWORD) console.log('本地演示账号：admin / admin123（正式部署前必须修改）')
-  console.log('抖店库存同步由独立服务负责：每天北京时间 21:00 一次')
+  console.log('抖店库存同步由独立服务负责：每天北京时间 21:00 一次，后台也可手动同步')
 })
 
 ensureImageSearchIndex(listProducts({ status: 'published' }).map(withoutMissingImages))

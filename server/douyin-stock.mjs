@@ -442,6 +442,14 @@ export function requestDouyinSync(reason, delayMs = 0, { automatic = false } = {
   return douyinSyncStatus()
 }
 
+// The admin's 立即同步 button: one sync now, the same steps as at 21:00, recorded as 后台手动同步.
+export function startManualDouyinSync() {
+  if (task?.kind === 'login') throw new Error('正在扫码登录抖店，请登录完成后再同步')
+  if (task?.kind === 'sync' || syncTimer) return douyinSyncStatus()
+  if (state.loggedIn === false) throw new Error('抖店登录已失效，请先扫码登录')
+  return requestDouyinSync('后台手动同步')
+}
+
 function runPendingSync() {
   if (!pendingReason) return
   const reason = pendingReason
@@ -455,10 +463,13 @@ export function runScheduledDouyinSync(now = new Date()) {
   if (!day) return douyinSyncStatus()
   state.lastScheduledDay = day
   saveState()
-  if (task) {
+  if (task?.kind === 'login') {
     state.history = [{ at: now.toISOString(), finishedAt: now.toISOString(), reason: '每日21点同步',
       status: 'error', message: '扫码登录尚未结束，今日同步跳过，请完成登录后等待明晚21点' }, ...(state.history || [])].slice(0, 30)
     saveState()
+  } else if (task) {
+    // A 后台手动同步 is still running at 21:00: the daily sync follows right after it.
+    pendingReason = '每日21点同步'
   } else {
     // runSync checks login itself and records a failure if login has expired. No automatic retries.
     void runSync('每日21点同步')

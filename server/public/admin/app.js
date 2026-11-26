@@ -713,7 +713,13 @@ function renderDouyinSync(data) {
   }
   $('#douyinLoginBox .douyin-verify').classList.toggle('is-hidden', !(loginWaiting && data.login.status === 'verify'))
   $('#douyinLoginButton').disabled = Boolean(data.running)
-  $('#douyinSyncButton').disabled = true
+  const syncBlocked = data.available === false ? '抖店同步服务暂不可用'
+    : data.running === 'sync' || data.scheduled ? '正在同步'
+      : data.running === 'login' ? '正在扫码登录，登录完成后才能同步'
+        : data.loggedIn !== true ? '请先扫码登录抖店' : ''
+  $('#douyinSyncButton').disabled = Boolean(syncBlocked)
+  $('#douyinSyncButton').textContent = syncBlocked === '正在同步' ? '正在同步…' : '立即同步'
+  $('#douyinSyncButton').title = syncBlocked
   $('#douyinSyncHistory').innerHTML = data.history.length
     ? data.history.map(run => `<li class="${run.status === 'ok' ? '' : 'is-warning'}"><time>${escapeHtml(douyinTime(run.finishedAt || run.at))}</time><span>${escapeHtml(run.reason)}</span><p>${escapeHtml(run.message)}${(run.unmatchedSample || []).length ? `<small>${run.unmatchedSample.map(escapeHtml).join('<br>')}</small>` : ''}</p></li>`).join('')
     : '<li class="is-empty">还没有同步记录</li>'
@@ -2159,6 +2165,20 @@ $('#douyinLoginButton').addEventListener('click', async () => {
     loadDouyinSync()
   } finally {
     button.textContent = '扫码登录抖店'
+  }
+})
+// 立即同步: the same sync as at 21:00, started now; the page follows it until it ends.
+$('#douyinSyncButton').addEventListener('click', async () => {
+  if (!window.confirm(`现在就把抖店「${douyinStatus?.shopName || '普润户外服饰店'}」的库存改成小程序的最新库存吗？\n\n大约需要 5 分钟，同步期间不能扫码登录。`)) return
+  const button = $('#douyinSyncButton')
+  button.disabled = true
+  button.textContent = '正在开始…'
+  try {
+    renderDouyinSync((await api('/api/admin/douyin/sync', { method: 'POST', body: '{}' })).data)
+    toast('已开始同步抖店库存，大约 5 分钟，结果会显示在「最近同步」里')
+  } catch (error) {
+    toast(error.message)
+    loadDouyinSync()
   }
 })
 // 抖店's 安全验证 and any other step it shows during the QR login are done on the server's page: the buttons send the
